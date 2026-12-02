@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ugrow · Outreach Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  /* ====== EDIT THIS ONE LINE: your Make "Dashboard API" webhook URL ====== */
+  const API_URL = "PASTE_YOUR_MAKE_DASHBOARD_WEBHOOK_URL_HERE";
+</script>
+<style>
+  :root{
+    --bg:#0b0b0f; --panel:#14141b; --panel2:#1b1b24; --line:#262632; --text:#f2f2f5; --muted:#8b8b9a;
+    --accent:#ff6a3d; --blue:#4c8dff; --purple:#a06bff; --yellow:#ffc53d; --green:#2fd27a; --grey:#6b6b78; --red:#ff4d5e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ff2d55);display:grid;place-items:center;font-weight:800;font-size:20px}
+  h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:13px}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 14px;border-radius:10px;font:600 13px Inter,sans-serif;cursor:pointer}
+  .btn:hover{border-color:#3a3a4a}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:22px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer;transition:.15s}
+  .stat:hover,.stat.on{border-color:var(--c,#3a3a4a);transform:translateY(-1px)}
+  .stat .n{font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--c,var(--text))}
+  .stat .l{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .funnel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:22px}
+  .bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--panel2);margin-top:10px}
+  .bar span{display:block;height:100%}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .tools input,.tools select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:10px;font:14px Inter,sans-serif;outline:none}
+  .tools input{flex:1;min-width:220px}
+  .tools input:focus,.tools select:focus{border-color:var(--accent)}
+  .table{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:auto}
+  table{width:100%;border-collapse:collapse;min-width:980px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+  td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+  tr:last-child td{border-bottom:0}
+  tr.row{cursor:pointer}
+  tr.row:hover td{background:var(--panel2)}
+  .name{font-weight:600}
+  .muted{color:var(--muted);font-size:12.5px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+  .sender{font-weight:700;font-size:12px;color:var(--muted)}
+  .reply{max-width:280px;color:#cfcfd8;font-size:13px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .detail td{background:var(--panel2)}
+  .detail pre{white-space:pre-wrap;font:13px/1.6 Inter,sans-serif;color:#d9d9e0}
+  .empty{padding:50px;text-align:center;color:var(--muted)}
+  .login{max-width:380px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px;text-align:center}
+  .login h2{font-size:22px;margin:14px 0 6px}
+  .login input{width:100%;margin:18px 0 12px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:10px;font:15px Inter,sans-serif;outline:none;text-align:center}
+  .login .btn{width:100%;padding:12px}
+  .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+  .hidden{display:none}
+  .updated{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <div class="logo" style="margin:0 auto">U</div>
+  <h2>Ugrow Dashboard</h2>
+  <p class="sub">Enter the team access key</p>
+  <input id="keyInput" type="password" placeholder="Access key" autocomplete="current-password">
+  <button class="btn primary" id="keyBtn">Open dashboard</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="app" class="wrap hidden">
+  <header>
+    <div class="brand">
+      <div class="logo">U</div>
+      <div><h1>Outreach Dashboard</h1><div class="sub">Real estate cold email test · 4 inboxes</div></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="updated" id="updated"></span>
+      <button class="btn" id="refresh">↻ Refresh</button>
+      <button class="btn" id="logout">Lock</button>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="funnel">
+    <div style="display:flex;justify-content:space-between;font-weight:700"><span>Pipeline</span><span class="muted" id="funnelText"></span></div>
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="tools">
+    <input id="q" placeholder="Search name, email, company…">
+    <select id="fStatus"><option value="">All status</option></select>
+    <select id="fSender"><option value="">All inboxes</option><option>P1</option><option>P2</option><option>M1</option><option>M2</option></select>
+  </div>
+
+  <div class="table"><table>
+    <thead><tr><th>Client</th><th>Company</th><th>Inbox</th><th>Status</th><th>Last email</th><th>Next send</th><th>Reply</th><th>Booked</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</div>
+
+<script>
+const COLS = ["Name","Email","Company","Website","Sender","Status","Email 1","Follow-up","Final","Next send","Due","Reply","Booked","Notes"];
+const STATUS = [
+  {k:"New",            c:"var(--blue)"},
+  {k:"Email 1 sent",   c:"var(--purple)"},
+  {k:"Follow-up sent", c:"var(--purple)"},
+  {k:"Final sent",     c:"var(--purple)"},
+  {k:"Replied",        c:"var(--yellow)"},
+  {k:"Booked",         c:"var(--green)"},
+  {k:"Not interested", c:"var(--grey)"},
+  {k:"Bounced",        c:"var(--red)"},
+];
+const colorOf = s => (STATUS.find(x=>x.k===s)||{c:"var(--muted)"}).c;
+let DATA = [], open = -1;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+/* Accepts rows from Make as arrays, as objects keyed by header, or keyed "0","1"… */
+function normalize(raw){
+  let rows = raw;
+  if (rows && !Array.isArray(rows)) rows = rows.rows || rows.array || rows.data || Object.values(rows);
+  return (rows||[]).map(r=>{
+    const o = {};
+    COLS.forEach((h,i)=>{
+      let v;
+      if (Array.isArray(r)) v = r[i];
+      else if (r) v = r[h] ?? r[String(i)] ?? r[String.fromCharCode(65+i)];
+      o[h] = v==null ? "" : String(v).trim();
+    });
+    if (!o.Status) o.Status = "New";
+    return o;
+  }).filter(o=>o.Email && o.Email.toLowerCase()!=="email" && !/example\.com$/i.test(o.Email));
+}
+
+function fmt(d){
+  if(!d) return "";
+  const t = new Date(d.replace(" ","T"));
+  return isNaN(t) ? d : t.toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+}
+const lastEmail = o => o["Final"]||o["Follow-up"]||o["Email 1"]||"";
+
+function renderStats(){
+  const cnt = {}; STATUS.forEach(s=>cnt[s.k]=0);
+  DATA.forEach(o=>{cnt[o.Status]=(cnt[o.Status]||0)+1});
+  const emailed = DATA.length - cnt["New"];
+  const cards = [
+    {l:"Total leads", n:DATA.length, f:""},
+    {l:"Emailed", n:emailed, f:"__emailed", c:"var(--purple)"},
+    {l:"Replied", n:cnt["Replied"], f:"Replied", c:"var(--yellow)"},
+    {l:"Booked", n:cnt["Booked"], f:"Booked", c:"var(--green)"},
+    {l:"Not interested", n:cnt["Not interested"], f:"Not interested", c:"var(--grey)"},
+    {l:"Bounced", n:cnt["Bounced"], f:"Bounced", c:"var(--red)"},
+  ];
+  const cur = $("fStatus").value;
+  $("stats").innerHTML = cards.map(c=>`<div class="stat ${cur===c.f&&c.f?'on':''}" data-f="${c.f}" style="--c:${c.c||'var(--text)'}"><div class="n">${c.n}</div><div class="l">${c.l}</div></div>`).join("");
+  document.querySelectorAll(".stat").forEach(el=>el.onclick=()=>{ $("fStatus").value = el.dataset.f; draw(); });
+  const total = DATA.length||1;
+  $("bar").innerHTML = STATUS.map(s=>`<span title="${s.k}: ${cnt[s.k]}" style="width:${cnt[s.k]/total*100}%;background:${s.c}"></span>`).join("");
+  $("legend").innerHTML = STATUS.map(s=>`<span><i style="background:${s.c}"></i>${s.k} ${cnt[s.k]}</span>`).join("");
+  const bounceRate = emailed? (cnt["Bounced"]/emailed*100):0;
+  $("funnelText").innerHTML = `Reply rate ${emailed?((cnt["Replied"]+cnt["Booked"])/emailed*100).toFixed(1):0}% · Bounce ${bounceRate.toFixed(1)}%` + (bounceRate>3?` <b style="color:var(--red)">⚠ over 3%: pause & clean list</b>`:"");
+}
+
+function draw(){
+  renderStats();
+  const q = $("q").value.toLowerCase(), fs = $("fStatus").value, fi = $("fSender").value;
+  const list = DATA.map((o,i)=>({o,i})).filter(({o})=>{
+    if (fs==="__emailed" ? o.Status==="New" : (fs && o.Status!==fs)) return false;
+    if (fi && o.Sender!==fi) return false;
+    return !q || (o.Name+" "+o.Email+" "+o.Company).toLowerCase().includes(q);
+  });
+  if(!list.length){ $("rows").innerHTML = `<tr><td colspan="8" class="empty">No leads match.</td></tr>`; return; }
+  $("rows").innerHTML = list.slice(0,600).map(({o,i})=>`
+    <tr class="row" data-i="${i}">
+      <td><div class="name">${esc(o.Name)||"—"}</div><div class="muted">${esc(o.Email)}</div></td>
+      <td>${esc(o.Company)}${o.Website?`<div class="muted">${esc(o.Website)}</div>`:""}</td>
+      <td class="sender">${esc(o.Sender)}</td>
+      <td><span class="badge" style="--c:${colorOf(o.Status)}">${esc(o.Status)}</span></td>
+      <td class="muted">${esc(fmt(lastEmail(o)))}</td>
+      <td class="muted">${esc(fmt(o["Next send"]))}</td>
+      <td><div class="reply">${esc(o.Reply)}</div></td>
+      <td class="muted">${esc(fmt(o.Booked))}</td>
+    </tr>${open===i?`<tr class="detail"><td colspan="8"><pre>${esc(
+      `Email 1: ${fmt(o["Email 1"])||"—"}   Follow-up: ${fmt(o["Follow-up"])||"—"}   Final: ${fmt(o.Final)||"—"}\n`+
+      (o.Reply?`\nReply:\n${o.Reply}\n`:"")+(o.Notes?`\nNotes: ${o.Notes}`:""))}</pre></td></tr>`:""}`).join("")
+    + (list.length>600?`<tr><td colspan="8" class="empty">Showing 600 of ${list.length}. Use search to narrow.</td></tr>`:"");
+  document.querySelectorAll("tr.row").forEach(tr=>tr.onclick=()=>{ const i=+tr.dataset.i; open = open===i?-1:i; draw(); });
+}
+
+async function load(){
+  const key = localStorage.getItem("ugrow_key");
+  if(!key){ showLogin(); return; }
+  $("refresh").textContent = "Loading…";
+  try{
+    const res = await fetch(API_URL + (API_URL.includes("?")?"&":"?") + "key=" + encodeURIComponent(key), {cache:"no-store"});
+    const text = await res.text();
+    let json; try{ json = JSON.parse(text); }catch(e){ throw new Error("bad-key"); }
+    DATA = normalize(json);
+    $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+    draw();
+  }catch(e){
+    localStorage.removeItem("ugrow_key");
+    showLogin(e.message==="bad-key" ? "Wrong key, or the Make scenario is off." : "Could not reach Make. Check API_URL.");
+  }finally{ $("refresh").textContent = "↻ Refresh"; }
+}
+function showLogin(msg){ $("app").classList.add("hidden"); $("login").classList.remove("hidden"); $("loginErr").textContent = msg||""; $("keyInput").focus(); }
+
+STATUS.forEach(s=>$("fStatus").insertAdjacentHTML("beforeend",`<option>${s.k}</option>`));
+$("fStatus").insertAdjacentHTML("afterbegin",`<option value="__emailed" hidden>Emailed</option>`);
+$("keyBtn").onclick = ()=>{ const k=$("keyInput").value.trim(); if(!k) return; localStorage.setItem("ugrow_key",k); load(); };
+$("keyInput").onkeydown = e=>{ if(e.key==="Enter") $("keyBtn").click(); };
+$("refresh").onclick = load;
+$("logout").onclick = ()=>{ localStorage.removeItem("ugrow_key"); DATA=[]; showLogin(); };
+["q","fStatus","fSender"].forEach(id=>$(id).addEventListener("input",draw));
+load();   // no auto-refresh: every load costs ~5 Make credits, so refresh by hand
+</script>
+</body>
+</html>
