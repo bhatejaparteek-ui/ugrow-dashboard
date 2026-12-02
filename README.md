@@ -8,6 +8,6 @@ A one-page dashboard for the Ugrow cold email test. It shows every lead's status
 The page asks for an access key. The key is checked inside Make, so lead data is never stored in this repo.
 
 ## Go live on GitHub Pages
-1. Create a repo `ugrow-dashboard` on the `prateekugrow-ui` account and upload `index.html`.
+1. Create a repo `ugrow-dashboard` on the `bhatejaparteek-ui` account and upload `index.html`.
 2. Settings → Pages → Source: **Deploy from a branch**, branch **main**, folder **/ (root)**.
-3. After a minute it is live at `https://prateekugrow-ui.github.io/ugrow-dashboard/`.
+3. After a minute it is live at `https://bhatejaparteek-ui.github.io/ugrow-dashboard/`.
