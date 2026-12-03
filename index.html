@@ -148,9 +148,11 @@ let RAWCOUNT = 0, RAWSAMPLE = "";
 function toArr(r){
   if (Array.isArray(r)) return r;
   if (!r || typeof r!=="object") return [r];
-  const keys = Object.keys(r).filter(k=>!k.startsWith("__"));
-  if (keys.length && keys.every(k=>/^\d+$/.test(k))) return keys.sort((a,b)=>a-b).map(k=>r[k]);
-  if (keys.length && keys.every(k=>/^[A-Z]{1,2}$/.test(k))) return keys.sort((a,b)=>a.length-b.length||a.localeCompare(b)).map(k=>r[k]);
+  // Make adds extra fields (key, __ROW_NUMBER__…) and skips empty columns, so place values by position
+  const num = Object.keys(r).filter(k=>/^\d+$/.test(k));
+  if (num.length) { const a = []; num.forEach(k=>a[+k]=r[k]); return a; }
+  const let_ = Object.keys(r).filter(k=>/^[A-Z]{1,2}$/.test(k));
+  if (let_.length) { const a = []; let_.forEach(k=>{ const i = k.length===1 ? k.charCodeAt(0)-65 : (k.charCodeAt(0)-64)*26 + k.charCodeAt(1)-65; a[i]=r[k]; }); return a; }
   return null; // keyed by header names
 }
 const clean = v => v==null ? "" : String(v).trim();
@@ -225,7 +227,7 @@ function draw(){
   });
   if(!list.length){
     const hint = !DATA.length && RAWCOUNT
-      ? `<br><br>Make sent ${RAWCOUNT} rows, but no email column was found.<br>Set the Google Sheets "Get Range Values" range to start at row 1 (e.g. <b>A1:Z1501</b>) so the header row is included.<br><span style="font-size:12px">First row received: ${esc(RAWSAMPLE)}</span>`
+      ? `<br><br>Make sent ${RAWCOUNT} rows, but no email column was found.<br>In Make: tick the <b>Email (B)</b> field in the Array aggregator, and set "Get Range Values" to start at row 1 (e.g. <b>A1:Z1501</b>).<br>Leads with an example.com email are hidden on purpose.<br><span style="font-size:12px">First row received: ${esc(RAWSAMPLE)}</span>`
       : (!DATA.length ? `<br><br>Make sent 0 rows. Check the "Get Range Values" module (sheet name and range).` : "");
     $("rows").innerHTML = `<tr><td colspan="8" class="empty">No leads match.${hint}</td></tr>`; return;
   }
